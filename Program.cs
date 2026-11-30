@@ -51,23 +51,32 @@ class Program
                         return 0;
                     }
                     foreach (var r in recipes)
-                        Console.WriteLine($"[{r.Id}] {r.Name}: {r.RecipeText}");
+                        Console.WriteLine($"[{r.Id}] {r.Name}");
                     return 0;
 
                 case "add":
-                    string name, text;
+                    string name;
+                    string[] text;
                     if (args.Length >= 3)
                     {
                         name = args[1];
-                        text = string.Join(' ', args.Skip(2));
+                        text = [.. args.Skip(2)];
                     }
                     else
                     {
                         Console.Write("Recipe name: ");
                         name = Console.ReadLine() ?? "";
-                        Console.Write("Recipe text: ");
-                        text = Console.ReadLine() ?? "";
+                        
+                        Console.WriteLine("Recipe text (enter a blank line to finish):");
+                        var textLines = new List<string>();
+                        string? line;
+                        while (!string.IsNullOrEmpty(line = Console.ReadLine()))
+                        {
+                            textLines.Add(line);
+                        }
+                        text = textLines.ToArray();
                     }
+                    
                     var (added, created, addErr) = await api.AddRecipeAsync(name, text);
                     Console.WriteLine(added
                         ? $"Added recipe [{created?.Id}] {created?.Name}."

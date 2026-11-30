@@ -3,8 +3,8 @@ using System.Net.Http.Json;
 
 namespace Cookbook.Cli;
 
-public record RecipeDto(uint Id, string Name, string RecipeText);
-public record CreateRecipeRequest(string Name, string RecipeText);
+public record RecipeDto(uint Id, string Name);
+public record CreateRecipeRequest(string Name, string[] RecipeText);
 public record AuthRequest(string Username, string Password);
 
 public class Client(string baseUrl) : IDisposable
@@ -18,7 +18,7 @@ public class Client(string baseUrl) : IDisposable
         return results ?? [];
     }
 
-    public async Task<(bool Ok, RecipeDto? Recipe, string? Error)> AddRecipeAsync(string name, string text)
+    public async Task<(bool Ok, RecipeDto? Recipe, string? Error)> AddRecipeAsync(string name, string[] text)
     {
         var res = await _http.PostAsJsonAsync("/api/recipes", new CreateRecipeRequest(name, text));
         if (!res.IsSuccessStatusCode)
