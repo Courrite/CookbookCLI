@@ -54,6 +54,25 @@ class Program
                         Console.WriteLine($"[{r.Id}] {r.Name}");
                     return 0;
 
+                case "get-recipe":
+                    if (args.Length < 2 || !uint.TryParse(args[1], out uint getRecipeId))
+                    {
+                        Console.WriteLine("Usage: get-recipe <recipeId>");
+                        return 1;
+                    }
+                    var recipe = await api.GetRecipeAsync(getRecipeId);
+                    if (recipe is null)
+                    {
+                        Console.WriteLine("Recipe not found.");
+                        return 1;
+                    }
+                    Console.WriteLine($"\n[{recipe.Id}] {recipe.Name}");
+                    foreach (var step in recipe.Steps.OrderBy(s => s.Order))
+                    {
+                        Console.WriteLine($"  {step.Order + 1}. {step.Text}");
+                    }
+                    return 0;
+
                 case "add":
                     string name;
                     string[] text;
@@ -170,6 +189,7 @@ class Program
         Console.WriteLine("""
             Commands:
               search <query>               Full-text search recipes (FTS5)
+              get-recipe <id>              Get a full recipe by ID with its steps
               add [name] [text]            Add a recipe (prompts if omitted)
               delete-recipe <id>           Delete a recipe by ID
               register <user> <pass>       Create a new user account

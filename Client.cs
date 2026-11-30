@@ -3,7 +3,8 @@ using System.Net.Http.Json;
 
 namespace Cookbook.Cli;
 
-public record RecipeDto(uint Id, string Name);
+public record RecipeStepDto(uint Id, uint RecipeId, string Text, uint Order);
+public record RecipeDto(uint Id, string Name, RecipeStepDto[] Steps);
 public record CreateRecipeRequest(string Name, string[] RecipeText);
 public record AuthRequest(string Username, string Password);
 
@@ -16,6 +17,11 @@ public class Client(string baseUrl) : IDisposable
         var results = await _http.GetFromJsonAsync<List<RecipeDto>>(
             $"/api/recipes/search?q={Uri.EscapeDataString(query)}");
         return results ?? [];
+    }
+
+    public async Task<RecipeDto?> GetRecipeAsync(uint id)
+    {
+        return await _http.GetFromJsonAsync<RecipeDto>($"/api/recipes/{id}");
     }
 
     public async Task<(bool Ok, RecipeDto? Recipe, string? Error)> AddRecipeAsync(string name, string[] text)
